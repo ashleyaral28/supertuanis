@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{general/fragmentos :: head}"></head>
+
+<body>
+
+<header th:replace="~{general/fragmentos :: header}"></header>
+
+<main class="container st-principal">
+
+    <!-- HU-06: Búsqueda y filtros -->
+    <form method="get"
+          th:action="@{/catalogo/listado}"
+          class="mb-4">
+
+        <div class="input-group st-buscador mb-4">
+
+            <span class="input-group-text">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+
+            <input type="search"
+                   name="texto"
+                   class="form-control"
+                   th:value="${texto}"
+                   th:placeholder="#{catalogo.buscar.placeholder}"/>
+
+        </div>
+
+        <div class="row g-3 align-items-end">
+
+            <!-- Categoría -->
+            <div class="col-12 col-md-3">
+
+                <label class="form-label st-etiqueta"
+                       for="idCategoria">
+                    [[#{catalogo.categoria}]]
+                </label>
+
+                <select class="form-select st-lista"
+                        name="idCategoria"
+                        id="idCategoria">
+
+                    <option value="0"
+                            th:selected="${idCategoria == 0}">
+                        [[#{catalogo.todasCategorias}]]
+                    </option>
+
+                    <option th:each="c : ${categorias}"
+                            th:value="${c.idCategoria}"
+                            th:text="${c.descripcion}"
+                            th:selected="${c.idCategoria == idCategoria}">
+                        Categoría
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Precio -->
+            <div class="col-12 col-md-3">
+
+                <label class="form-label st-etiqueta"
+                       for="precio">
+                    [[#{catalogo.precio}]]
+                </label>
+
+                <select class="form-select st-lista"
+                        name="precio"
+                        id="precio">
+
+                    <option value=""
+                            th:selected="${precio == ''}">
+                        [[#{catalogo.todosPrecios}]]
+                    </option>
+
+                    <option value="0-1000"
+                            th:selected="${precio == '0-1000'}">
+                        [[#{catalogo.precio.r1}]]
+                    </option>
+
+                    <option value="1000-2500"
+                            th:selected="${precio == '1000-2500'}">
+                        [[#{catalogo.precio.r2}]]
+                    </option>
+
+                    <option value="2500-5000"
+                            th:selected="${precio == '2500-5000'}">
+                        [[#{catalogo.precio.r3}]]
+                    </option>
+
+                    <option value="5000-99999999"
+                            th:selected="${precio == '5000-99999999'}">
+                        [[#{catalogo.precio.r4}]]
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Marca -->
+            <div class="col-12 col-md-3">
+
+                <label class="form-label st-etiqueta"
+                       for="marca">
+                    [[#{catalogo.marca}]]
+                </label>
+
+                <select class="form-select st-lista"
+                        name="marca"
+                        id="marca">
+
+                    <option value=""
+                            th:selected="${marca == ''}">
+                        [[#{catalogo.todasMarcas}]]
+                    </option>
+
+                    <option th:each="m : ${marcas}"
+                            th:value="${m}"
+                            th:text="${m}"
+                            th:selected="${m == marca}">
+                        Marca
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Botón buscar -->
+            <div class="col-12 col-md-3 d-grid">
+
+                <button type="submit"
+                        class="btn st-boton-oscuro">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    [[#{accion.buscar}]]
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <!-- Cantidad de productos encontrados -->
+    <p class="st-total">
+        [[#{catalogo.total}]]:
+        <strong>[[${totalProductos}]]</strong>
+    </p>
+
+    <!-- HU-03, HU-06 y HU-07: Listado de productos -->
+    <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4"
+             th:if="${not #lists.isEmpty(productos)}">
+
+        <div class="col" th:each="p : ${productos}">
+
+            <article class="card st-tarjeta h-100">
+
+                <!-- PRUEBA: imagen sin condiciones -->
+                <div class="st-imagen">
+
+                    <img th:src="${p.rutaImagen}"
+                         th:alt="${p.descripcion}"/>
+
+                </div>
+
+                <div class="card-body d-flex flex-column">
+
+                    <!-- Nombre -->
+                    <h2 class="st-nombre"
+                        th:text="${p.descripcion}">
+                        Producto
+                    </h2>
+
+                    <!-- Marca -->
+                    <p class="st-marca-producto"
+                       th:if="${p.marca != null}"
+                       th:text="${p.marca}">
+                        Marca
+                    </p>
+
+                    <!-- Descripción -->
+                    <p class="small text-muted"
+                       th:if="${p.detalle != null and !#strings.isEmpty(p.detalle)}"
+                       th:text="${#strings.abbreviate(p.detalle, 90)}">
+                        Descripción
+                    </p>
+
+                    <!-- Precio -->
+                    <p class="st-precio"
+                       th:text="|₡${#numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}|">
+                        Precio
+                    </p>
+
+                    <!-- HU-07: Disponibilidad -->
+                    <p>
+
+                        <span th:if="${p.existencias eq 0}"
+                              class="st-estado agotado">
+                            [[#{producto.estado.agotado}]]
+                        </span>
+
+                        <span th:if="${p.existencias gt 0 and p.existencias le 5}"
+                              class="st-estado ultimas">
+                            [[#{producto.estado.ultimas}]]
+                        </span>
+
+                        <span th:if="${p.existencias gt 5}"
+                              class="st-estado disponible">
+                            [[#{producto.estado.disponible}]]
+                        </span>
+
+                    </p>
+
+                    <!-- Agregar al carrito -->
+                    <form method="post"
+                          class="mt-auto"
+                          th:action="@{/carrito/agregar/{idProducto}(idProducto=${p.idProducto})}">
+
+                        <!-- Token CSRF -->
+                        <input type="hidden"
+                               th:if="${_csrf != null}"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}"/>
+
+                        <button type="submit"
+                                class="btn st-boton w-100"
+                                th:disabled="${p.existencias eq 0}">
+
+                            <i class="fa-solid fa-plus"></i>
+                            [[#{accion.agregar}]]
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- Mensaje cuando no hay productos -->
+    <div class="alert alert-light text-center"
+         th:if="${#lists.isEmpty(productos)}">
+
+        [[#{catalogo.vacio}]]
+
+    </div>
+
+</main>
+
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+</body>
+</html>

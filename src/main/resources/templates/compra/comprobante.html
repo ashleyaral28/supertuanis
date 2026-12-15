@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{general/fragmentos :: head}">
+        <title>Comprobante de compra</title>
+    </head>
+
+    <body>
+
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <main class="container py-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h1 class="mb-3">Comprobante de compra</h1>
+
+                    <div class="alert alert-success">
+                        <i class="fa-solid fa-circle-check"></i>
+                        Tu pedido se registró correctamente.
+                    </div>
+
+                    <h5 class="mb-3">Información del pedido</h5>
+
+                    <p>
+                        <strong>Número de pedido:</strong>
+                        <span th:text="${pedido.idPedido}"></span>
+                        <br>
+
+                        <strong>Fecha:</strong>
+                        <span th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}"></span>
+                        <br>
+
+                        <strong>Método de entrega:</strong>
+                        <span th:text="${pedido.metodoEntrega == 'DOMICILIO'
+                              ? 'Entrega a domicilio'
+                              : 'Retiro en supermercado'}"></span>
+                        <br>
+
+                        <strong>Método de pago:</strong>
+                        <span th:text="${pedido.metodoPago}"></span>
+                    </p>
+
+                    <!-- Dirección para entrega a domicilio -->
+                    <div class="alert alert-info"
+                         th:if="${pedido.metodoEntrega == 'DOMICILIO'}">
+
+                        <strong>
+                            <i class="fa-solid fa-location-dot"></i>
+                            Dirección de entrega:
+                        </strong>
+
+                        <p class="mb-0"
+                           th:text="${pedido.direccion}">
+                        </p>
+
+                    </div>
+
+                    <!-- Información para retiro -->
+                    <div class="alert alert-info"
+                         th:if="${pedido.metodoEntrega == 'RETIRO'}">
+
+                        <i class="fa-solid fa-store"></i>
+
+                        Tu pedido estará disponible para retiro
+                        en el supermercado.
+                    </div>
+
+                    <hr>
+
+                    <h5 class="mb-3">Detalle de productos</h5>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-striped">
+
+                            <thead>
+                                <tr>
+                                    <th scope="col">Producto</th>
+                                    <th scope="col">Cantidad</th>
+                                    <th scope="col">Precio unitario</th>
+                                    <th scope="col">Importe</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr th:each="detalle : ${detalles}">
+
+                                    <td th:text="${detalle.producto.descripcion}"></td>
+
+                                    <td th:text="${detalle.cantidad}"></td>
+
+                                    <td>
+                                        ₡[[${#numbers.formatDecimal(
+                                        detalle.precio, 1, 'POINT', 2, 'COMMA')}]]
+                                    </td>
+
+                                    <td>
+                                        ₡[[${#numbers.formatDecimal(
+                                        detalle.precio * detalle.cantidad,
+                                        1, 'POINT', 2, 'COMMA')}]]
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="text-end">
+
+                        <h4>
+                            Total del pedido:
+                            ₡[[${#numbers.formatDecimal(
+                            pedido.total, 1, 'POINT', 2, 'COMMA')}]]
+                        </h4>
+
+                    </div>
+
+                    <div class="text-end mt-4">
+
+                        <a th:href="@{/catalogo/listado}"
+                           class="btn btn-primary">
+
+                            <i class="fa-solid fa-arrow-left"></i>
+                            Volver al catálogo
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+    </body>
+</html>

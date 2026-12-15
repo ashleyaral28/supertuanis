@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{general/fragmentos :: head}">
+        <title>Mis pedidos</title>
+    </head>
+
+    <body>
+
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+
+        <main class="container py-4">
+
+            <h1 class="mb-4">
+                <i class="fa-solid fa-box"></i>
+                Mis pedidos
+            </h1>
+
+            <p class="text-muted">
+                Aquí podés consultar tus compras y verificar
+                el estado de cada pedido.
+            </p>
+
+            <!-- Cuando no hay pedidos -->
+            <div class="alert alert-light text-center"
+                 th:if="${#lists.isEmpty(pedidos)}">
+
+                <i class="fa-solid fa-cart-shopping fa-2x mb-3"></i>
+
+                <h5>Todavía no tenés pedidos.</h5>
+
+                <p>Cuando realicés una compra, aparecerá aquí.</p>
+
+                <a th:href="@{/catalogo/listado}"
+                   class="btn st-boton">
+                    Ir al catálogo
+                </a>
+
+            </div>
+
+            <!-- Listado de pedidos -->
+            <div th:each="pedido : ${pedidos}"
+                 class="card shadow-sm mb-4">
+
+                <div class="card-header d-flex justify-content-between
+                            align-items-center flex-wrap gap-2">
+
+                    <strong>
+                        Pedido #
+                        <span th:text="${pedido.idPedido}"></span>
+                    </strong>
+
+                    <span class="badge bg-secondary"
+                          th:text="${pedido.estado}">
+                    </span>
+
+                </div>
+
+                <div class="card-body">
+
+                    <!-- Información general -->
+                    <div class="row mb-3">
+
+                        <div class="col-md-4 mb-2">
+                            <strong>Fecha:</strong>
+
+                            <span th:text="${pedido.fecha != null ?
+                                #temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')
+                                : 'No disponible'}">
+                            </span>
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <strong>Entrega:</strong>
+
+                            <span th:text="${pedido.metodoEntrega == 'DOMICILIO'
+                                ? 'A domicilio' : 'Retiro en supermercado'}">
+                            </span>
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <strong>Pago:</strong>
+
+                            <span th:text="${pedido.metodoPago}"></span>
+                        </div>
+
+                    </div>
+
+                    <!-- Dirección de entrega -->
+                    <div class="alert alert-light"
+                         th:if="${pedido.metodoEntrega == 'DOMICILIO'}">
+
+                        <strong>
+                            <i class="fa-solid fa-location-dot"></i>
+                            Dirección:
+                        </strong>
+
+                        <span th:text="${pedido.direccion != null ?
+                            pedido.direccion : 'No registrada'}">
+                        </span>
+
+                    </div>
+
+                    <!-- Retiro en supermercado -->
+                    <div class="alert alert-info"
+                         th:if="${pedido.metodoEntrega == 'RETIRO'}">
+
+                        <i class="fa-solid fa-store"></i>
+                        Retiro en supermercado.
+
+                    </div>
+
+                    <!-- Productos -->
+                    <h6 class="mt-3">Productos del pedido</h6>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-sm table-striped">
+
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio unitario</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr th:each="detalle : ${pedido.detalles}">
+
+                                    <td th:text="${detalle.producto.descripcion}">
+                                    </td>
+
+                                    <td th:text="${detalle.cantidad}"></td>
+
+                                    <!-- Precio unitario -->
+                                    <td>
+                                        ₡[[${#numbers.formatDecimal(
+                                        detalle.precio,
+                                        1, 'POINT', 2, 'COMMA')}]]
+                                    </td>
+
+                                    <!-- Subtotal corregido -->
+                                    <td>
+                                        ₡[[${#numbers.formatDecimal(
+                                        detalle.precio.multiply(
+                                        new java.math.BigDecimal(detalle.cantidad.toString())),
+                                        1, 'POINT', 2, 'COMMA')}]]
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- Total del pedido -->
+                    <div class="text-end">
+
+                        <h5>
+                            Total:
+                            ₡[[${#numbers.formatDecimal(
+                            pedido.total,
+                            1, 'POINT', 2, 'COMMA')}]]
+                        </h5>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Volver al catálogo -->
+            <div class="text-center mt-4">
+
+                <a th:href="@{/catalogo/listado}"
+                   class="btn st-boton">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Volver al catálogo
+
+                </a>
+
+            </div>
+
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+    </body>
+</html>
